@@ -4,20 +4,35 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 from core.db import get_session
 from crud import crud_category
 from schema import CategoryCreate, CategoryPublic, APIResponse
+from core.auth import is_admin
+from typing import Annotated
+from models.models import User
 
 router = APIRouter()
+
+# Dependency aliases
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
+AdminUserDep = Annotated[User, Depends(is_admin)]
 
 # ---------------------------------------
 # Create Category
 # ---------------------------------------
 
-@router.post("/create_category", status_code=status.HTTP_201_CREATED, response_model=APIResponse[CategoryPublic])
+@router.post(
+    "/create-category", 
+    status_code=status.HTTP_201_CREATED, 
+    response_model=APIResponse[CategoryPublic],
+    # Instead of adding a dependency, directly validating the current user and admin role.
+    # dependencies = [Depends(is_admin)]
+)
 async def create_new_category(
+    _: AdminUserDep,
     category_data: CategoryCreate, 
-    session: AsyncSession = Depends(get_session)
+    session: SessionDep
 ):
     """
     Creates a new product category.
+    Only admins can create categories.
     """
 
     # Check whether a category with the same name already exists.
@@ -37,7 +52,7 @@ async def create_new_category(
 # -------------------------------------
 
 @router.get("/", response_model = APIResponse[list[CategoryPublic]])
-async def fetch_all_categories(session: AsyncSession = Depends(get_session)):
+async def fetch_all_categories(session: SessionDep):
     """
     Retrieves all available categories.
     Returns an empty list if no categories exist.
@@ -55,7 +70,7 @@ async def fetch_all_categories(session: AsyncSession = Depends(get_session)):
 # -------------------------------------
 
 @router.get("/id/{category_id}", response_model = APIResponse[CategoryPublic])
-async def fetch_category_by_id(category_id: int, session: AsyncSession = Depends(get_session)):
+async def fetch_category_by_id(category_id: int, session: SessionDep):
     """
     Retrieves category details using its primary key.
     """
@@ -74,7 +89,7 @@ async def fetch_category_by_id(category_id: int, session: AsyncSession = Depends
 # --------------------------------------
 
 @router.get("/name/{category_name}", response_model = APIResponse[CategoryPublic])
-async def fetch_category_by_name(category_name: str, session: AsyncSession = Depends(get_session)):
+async def fetch_category_by_name(category_name: str, session: SessionDep):
     """
     Retrieves category details using its name.
     """

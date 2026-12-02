@@ -85,3 +85,19 @@ async def fetch_product_by_id(product_id: int, session: AsyncSession) -> Product
     statement = _product_query().where(Product.id == product_id)
     result = await session.exec(statement)
     return result.one_or_none()
+
+
+# --------------------------------------------
+# Fetch All Products with Pagination
+# --------------------------------------------
+
+async def fetch_all_products_paginated(skip: int, limit: int, session: AsyncSession) -> list[Product]:
+    """
+    Retrieves a paginated list of all products from the database.
+    """
+
+    statement = _product_query().offset(skip).limit(limit)
+
+    results = await session.exec(statement)
+
+    return results.all()

@@ -19,7 +19,7 @@ class ReviewCreateWithUser(ReviewCreate):
 # Create Review
 # -------------------------------------------
 
-@router.post("/create_review", status_code = status.HTTP_201_CREATED, response_model = APIResponse[ReviewPublic])
+@router.post("/create-review", status_code = status.HTTP_201_CREATED, response_model = APIResponse[ReviewPublic])
 async def create_new_review(
     review_data: ReviewCreateWithUser, 
     session: AsyncSession = Depends(get_session)
